@@ -73,6 +73,37 @@ describe('parseurl(req)', function () {
     assert.strictEqual(parseurl(req).pathname, '//todo@txt')
   })
 
+  it('should not throw on a full URL with an invalid port', function () {
+    var req = createReq('http://a:b/x')
+    var url = parseurl(req)
+    assert.strictEqual(url.href, 'http://a:b/x')
+    assert.strictEqual(url.pathname, '/x')
+    assert.strictEqual(url.path, '/x')
+    assert.strictEqual(url.protocol, 'http:')
+    assert.strictEqual(url.host, URL_EMPTY_VALUE)
+    assert.strictEqual(url.port, URL_EMPTY_VALUE)
+  })
+
+  it('should keep query and hash with an invalid port', function () {
+    var req = createReq('http://user:pass@a:b/x?y=1#z')
+    var url = parseurl(req)
+    assert.strictEqual(url.pathname, '/x')
+    assert.strictEqual(url.path, '/x?y=1')
+    assert.strictEqual(url.search, '?y=1')
+    assert.strictEqual(url.query, 'y=1')
+    assert.strictEqual(url.hash, '#z')
+  })
+
+  it('should not throw on a full URL with an out-of-range port', function () {
+    var req = createReq('http://a:99999/x')
+    assert.strictEqual(parseurl(req).pathname, '/x')
+  })
+
+  it('should not throw on a malformed IPv6 URL', function () {
+    var req = createReq('http://[::1/x')
+    assert.strictEqual(parseurl(req).pathname, '/x')
+  })
+
   it('should return undefined missing url', function () {
     var req = createReq()
     var url = parseurl(req)
